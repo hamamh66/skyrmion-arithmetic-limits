@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite the archived software when using these examples."
+title: "Optical skyrmion readout and local degree checks"
+version: 1.0.0
+authors:
+  - family-names: Hamam
+    given-names: H.
+license: MIT
+repository-code: "https://github.com/hamamh66/skyrmion-arithmetic-limits"

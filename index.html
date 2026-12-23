@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Optical skyrmions | Readout and multiplication</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f6f7;color:#142e44;font:17px/1.5 system-ui;margin:0}main{margin:32px auto;width:min(1020px,94%)}small{color:#086966;font-weight:650;letter-spacing:.09em}h1{font:normal clamp(29px,4vw,44px) Georgia;margin:10px 0}article{background:white;padding:2%;border:1px solid #cedce2;border-radius:12px;margin:22px 0}section{display:flex;gap:14px;flex-wrap:wrap;align-items:end;background:#eef5f5;padding:14px;border-radius:7px}select,button{font:inherit;border:1px solid #95afba;border-radius:5px;background:white;color:inherit;padding:6px 12px;display:block;margin-top:5px}button{cursor:pointer;background:#15425c;color:white}svg{display:block;width:100%}p{margin:12px 0}a{color:#00635e}summary{cursor:pointer;font-weight:bold}footer{font-size:14px}output{display:block}label{font-size:15px;font-weight:600}h2{font-size:21px;margin:0 0 12px} @media(max-width:600px){.pane{overflow:auto}.pane svg{min-width:630px}}
+</style>
+<main><small>H. HAMAM &nbsp; / &nbsp; OPTICAL SKYRMIONS</small><h1>Which integer reaches the next adder?</h1>
+<p>Start with the meron from Supplementary Note 2 of <a href="https://doi.org/10.1038/s41566-025-01779-x">Wang et al.</a> Switch the transmitted pole, then change the downstream shift. The two paths use the same input and the same adder.</p>
+<article><h2>1 &nbsp; Readout and cascade</h2>
+<section><label>Input field<select id="lift"><option value="0">Meron · h = 0</option><option value="-1">Conjugate · h = −1</option><option value="1">Quadratic · h = +1</option></select></label>
+<label>Transmit<select id="pole"><option>North</option><option>South</option></select></label>
+<label>Next shift<select id="shift"><option>−3</option><option>−2</option><option>−1</option><option>0</option><option>+1</option><option selected>+2</option><option>+3</option></select></label>
+<button onclick="resetAll()">Reset</button><button onclick="save('readout')">Save SVG</button></section>
+<div class="pane" id="readout"></div><output id="msg" aria-live="polite"></output>
+<details><summary>How to reproduce the readout</summary><p>With z = r exp(iθ), the three unnormalized inputs for h = 0, −1, +1 are (1,z), (z̄,1) and (1−r²+z,z²). All have the same equatorial rim. The circles show S₃ = (|a|²−|b|²)/(|a|²+|b|²), with fixed axes. The rejected amplitude is multiplied by 1−r². The plotted scalar alone cannot determine a degree.</p><p>The counts are obtained by summing phase increments for both components around 720 rim samples. Their windings give Q<sub>S</sub> for a and Q<sub>N</sub> for b. The transmitted component survives on the rim. The notebook independently checks the filtered field by counting oriented preimages.</p></details>
+</article>
+<article><h2>2 &nbsp; Worst-case polarization error</h2><section><label>Target order<select id="order"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><label>Rotation of local output<select id="rot"><option>0°</option><option>45°</option><option>90°</option><option>180°</option></select></label><button onclick="save('angle')">Save SVG</button></section>
+<div class="pane" id="angle"></div><output id="err" aria-live="polite"></output>
+<p>The local device rotates the Stokes sphere around its polar axis. The target multiplies azimuth by k at fixed colatitude. At the equator, an azimuth difference of π gives antipodal outputs. The proof for general continuous local Mueller responses is given in the mathematical appendix.</p></article>
+<article><h2>3 &nbsp; Finite extinction for the meron</h2><label>Intensity extinction ratio <input id="db" type="range" min="10" max="60" value="20"> <span id="level"></span></label><output id="finite" aria-live="polite"></output><p>With residual amplitude δ = 10<sup>−dB/20</sup>, the open signed areas are δ²/(1+δ²) and 1/(1+δ²). Closing the rim towards the transmitted pole without crossing the rejected pole restores the stated integers. This panel always uses h = 0.</p></article>
+<footer>H. Hamam · v1.0.0 · MIT · Analytic models and synthetic fields. No experimental measurements. <a href="https://github.com/hamamh66/skyrmion-arithmetic-limits">Source and tests</a></footer></main>
+<script>
+const pi=Math.PI,ink='#142e44',teal='#00756f',rust='#ae461c',grey='#526a79';
+const rect=(x,y,w,h,c)=>'<rect shape-rendering="crispEdges" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>'
+const tx=(x,y,s,size=21,c=ink,weight=400,anchor='start')=>'<text x="'+x+'" y="'+y+'" font-family="Arial, sans-serif" font-size="'+size+'" font-weight="'+weight+'" fill="'+c+'" text-anchor="'+anchor+'">'+s+'</text>'
+const svg=(h,s)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 '+h+'" width="960" height="'+h+'" style="height:auto">'+rect(0,0,960,h,'white')+s+'</svg>'
+function color(x,p){let a=x<.5?0:1,f=2*x-a;return 'rgb('+p[a].map((v,i)=>Math.round(v*(1-f)+p[a+1][i]*f)).join(',')+')'}
+const poles=[[187,71,20],[250,248,232],[9,94,139]],heat=[[239,247,241],[45,157,148],[37,27,83]]
+function pair(h,x,y){return h===0?[1,0,x,y]:h===-1?[x,-y,1,0]:[1-x*x-y*y+x,y,x*x-y*y,2*x*y]}
+function wind(h,j){let sum=0,prev=0;for(let i=0;i<=720;i++){let t=i*pi/360,p=pair(h,Math.cos(t),Math.sin(t)),a=Math.atan2(p[j+1],p[j]);if(i)sum+=Math.atan2(Math.sin(a-prev),Math.cos(a-prev));prev=a}return Math.round(sum/(2*pi))}
+function disc(cx,h,mode){let s='';for(let i=-45;i<=45;i++)for(let j=-45;j<=45;j++){let x=i/45,y=j/45,e=1-x*x-y*y;if(e<0)continue;let [a,b,c,d]=pair(h,x,y),u=(a*a+b*b)*(mode===2?e*e:1),v=(c*c+d*d)*(mode===1?e*e:1);s+=rect(cx+2*i-1,158-2*j-1,2.1,2.1,color(u/(u+v),poles))}return s+'<circle cx="'+cx+'" cy="158" r="91" fill="none" stroke="#647889" stroke-width="1.6"/>'}
+const signed=v=>v>0?'+'+v:String(v).replace('-','−')
+function readout(h,north,b){
+let qn=wind(h,2),qs=wind(h,0),p=north?qn:qs,q=north?qs:qn
+let s=tx(16,34,'a   Input',24,ink,700)+tx(275,34,'b   Filtered field',24,ink,700)+tx(560,34,'c   Integer readout',24,ink,700)
+s+=disc(122,h,0)+disc(373,h,north?1:2)+tx(122,282,'h = '+signed(h),22,ink,600,'middle')+tx(373,282,'Transmit '+(north?'north':'south'),22,ink,600,'middle')
+s+=tx(557,86,'North region',22)+tx(919,86,qn,26,ink,700,'end')+tx(557,125,'South region',22)+tx(919,125,qs,26,ink,700,'end')+rect(557,145,365,2,'#ccdadd')
+s+=tx(557,190,'Parallel rule',22,rust)+tx(919,190,p,30,rust,700,'end')+tx(557,235,'Filtered degree',22,teal)+tx(919,235,q,30,teal,700,'end')
+s+=tx(17,328,'S₃',22)+tx(64,328,'−1',19);for(let i=0;i<300;i++)s+=rect(100+i,312,1.1,16,color(i/299,poles));s+=tx(412,328,'+1',19)
+s+=rect(10,356,940,76,'#eef4f5')+tx(25,403,'d   After shift '+signed(b),23,ink,700)+tx(294,403,'Predicted  '+(p+b),24,rust,700)+tx(558,403,'Actual  '+(q+b),24,teal,700)+tx(765,403,'Error  '+signed(q-p),24,ink,700)
+return svg(445,s)}
+function angle(k,deg){
+let a=deg*pi/180,first=(pi+a)/(k-1),s=tx(12,33,'a   Angular separation on the sphere',24,ink,700)+tx(610,33,'b   Equatorial cut',24,ink,700)
+for(let i=0;i<240;i++)for(let j=0;j<120;j++){let t=(i+.5)*pi/120,f=(j+.5)*pi/120,d=2*Math.asin(Math.min(1,Math.abs(Math.sin(f)*Math.sin(((k-1)*t-a)/2))))/pi;s+=rect(75+i*2,60+j*2,2.1,2.1,color(d,heat))}
+for(let j=0;j<=2;j++){s+=tx(65,67+j*120,[0,90,180][j]+'°',19,ink,400,'end')+tx(75+j*240,327,[0,180,360][j]+'°',19,ink,400,'middle')+tx(676+j*128,327,[0,180,360][j]+'°',19,ink,400,'middle')+tx(669,67+j*120,[180,90,0][j]+'°',19,ink,400,'end')+rect(676,60+j*120,256,1.5,'#a9bec3')}
+let path='';for(let i=0;i<=720;i++)path+=(i?' L':'M')+(676+256*i/720)+','+(300-240*Math.acos(Math.cos((k-1)*i*pi/360-a))/pi)
+s+='<path d="'+path+'" fill="none" stroke="'+teal+'" stroke-width="4"/>'
+for(let i=0;i<k-1;i++){let t=(first+2*pi*i/(k-1))%(2*pi);for(let [x,y] of [[75+240*t/pi,180],[676+128*t/pi,60]])s+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="#df6422" stroke="white" stroke-width="2"/>'}
+s+=tx(315,360,'Input azimuth',20,ink,500,'middle')+tx(804,360,'Input azimuth',20,ink,500,'middle')
+for(let j=0;j<260;j++)s+=rect(46+j,389,1.1,16,color(j/259,heat))
+return svg(432,s+tx(12,405,'0°',19)+tx(315,405,'180°',19)+tx(470,405,'k = '+k+'     Rotation '+deg+'°     Maximum 180°',22,ink,700))}
+function init(){
+const el=id=>document.getElementById(id),val=id=>el(id).value
+function update(){let h=+val('lift'),n=val('pole')==='North',b=Number(val('shift').replace('−','-')),k=+val('order'),a=parseInt(val('rot')),d=+val('db'),v=1/(1+10**(d/10))
+el('readout').innerHTML=readout(h,n,b);el('angle').innerHTML=angle(k,a)
+el('msg').textContent='The downstream output is '+(h+(n?0:1)+b)+'. The parallel rule predicts '+(h+(n?1:0)+b)+'. The error remains '+(n?'−1':'+1')+' for every additive shift.'
+el('err').textContent='One antipodal input occurs at colatitude 90° and azimuth '+((180+a)/(k-1)%360).toFixed(2)+'°.'
+el('level').textContent=d+' dB';el('finite').textContent='North transmission → '+v.toFixed(7)+' (closed 0). South transmission → '+(1-v).toFixed(7)+' (closed 1).'}
+window.resetAll=()=>{for(let x of document.querySelectorAll('select'))x.selectedIndex=x.id==='shift'?5:0;el('db').value=20;update()}
+window.save=id=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([el(id).innerHTML],{type:'image/svg+xml'}));a.download=id+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+document.addEventListener('change',update);el('db').oninput=update;update()}
+if(typeof document!=='undefined')init()
+</script></html>
